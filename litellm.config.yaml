@@ -1,0 +1,9 @@
+model_list:
+  - model_name: claude-sonnet-5
+    litellm_params:
+      model: nvidia_nim/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      api_key: os.environ/NVIDIA_API_KEY
+      api_base: https://integrate.api.nvidia.com/v1
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

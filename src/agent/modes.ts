@@ -8,7 +8,7 @@ const BLOCKED_WRITE_TOOLS = ["Write", "Edit", "Bash"] as const;
 
 
 const BASE_OPTIONS = {
-    model:"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    model:"claude-sonnet-5",
     maxTurns : 25,
     maxBudgetUsd:100.0,
     effort : "medium" as const,

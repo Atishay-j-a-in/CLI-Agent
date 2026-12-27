@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import { displayBanner } from "./ui/banner.js";
-import { requireApiKey } from "./config/env.js";
+import { requireNvidiaProxyConfig } from "./config/env.js";
 import chalk from "chalk";
 import { run } from "node:test";
 import { runQuery } from "./agent/run-query.js";
@@ -36,10 +36,7 @@ export function createCLI() {
     if(Number(stdout.slice(1)) < 18) {
         throw new Error("Node.js version 18 or higher is required.");
     }
-    const apiKey = requireApiKey();
-    if(!apiKey) {
-        throw new Error("AGENT_API_KEY is not set in the environment variables.");
-    }
+    requireNvidiaProxyConfig();
     console.log(chalk.green("All checks passed!✅"));
 
   });
@@ -51,7 +48,6 @@ export function createCLI() {
   .option("-v, --verbose", "Enable verbose output." , false)
   .option("-m, --mode <mode>", "Specify the mode: agent, ask, or plan.", "agent")
   .action(async (prompt: string, options: { verbose: boolean; mode: string }) => {
-    requireApiKey(); // Ensure API key is set
     await runQuery(prompt, { verbose: options.verbose, mode: parseCliMode(options.mode)});
   });
 
@@ -61,7 +57,6 @@ export function createCLI() {
   .argument("<prompt>", "The prompt to send to the AI agent.")
   .option("-v, --verbose", "Enable verbose output.")
   .action(async(prompt: string, options: { verbose: boolean }) => {
-    requireApiKey(); // Ensure API key is set
     await runQuery(prompt, { verbose: options.verbose });
   });
 
