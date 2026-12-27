@@ -1,4 +1,5 @@
 import type { Options, PermissionMode } from "@anthropic-ai/claude-agent-sdk";
+import { buildAgentSdkEnv } from "../config/env.js";
 
 export type CliMode = "agent" | "ask" | "plan"
 
@@ -15,25 +16,43 @@ const BASE_OPTIONS = {
     settingSources : ["project"] as Options["settingSources"],
 }
 
+export function cliModeToPermissionMode(mode:CliMode):PermissionMode{
+    switch(mode){
+        case "agent":
+            return "acceptEdits" satisfies PermissionMode;
+        case "ask":
+            return "dontAsk" satisfies PermissionMode;
+        case "plan":
+            return "plan" satisfies PermissionMode;
+        default:
+            throw new Error(`Unknown mode: ${mode}`);
+    }
+}
+
 export function buildModeOptions(mode:CliMode):Options{
+    const baseOptions = {
+        ...BASE_OPTIONS,
+        env: buildAgentSdkEnv(),
+    };
+
     switch(mode){
         case "agent":
             return {
-                ...BASE_OPTIONS,
+                ...baseOptions,
                 permissionMode: "acceptEdits" satisfies PermissionMode,
             
                 allowedTools:[...AGENT_TOOLS],
             };
         case "ask":
             return {
-                ...BASE_OPTIONS,
+                ...baseOptions,
                 permissionMode: "dontAsk" satisfies PermissionMode,
                 allowedTools:[...READ_TOOLS],
                 disallowedTools:[...BLOCKED_WRITE_TOOLS],
             };
         case "plan":
             return {
-                ...BASE_OPTIONS,
+                ...baseOptions,
                 permissionMode: "plan" satisfies PermissionMode,
                 allowedTools:[...READ_TOOLS],
                 disallowedTools:[...BLOCKED_WRITE_TOOLS],
@@ -43,9 +62,9 @@ export function buildModeOptions(mode:CliMode):Options{
     }
 }
 
-export function parseCliMode(value : string):CliMode | undefined{
+export function parseCliMode(value : string):CliMode {
     if(value === "agent" || value === "ask" || value === "plan"){
         return value;
     }
-    return undefined;
+    throw new Error(`Invalid mode: ${value}. Valid modes are: agent, ask, plan.`);
 }

@@ -1,10 +1,12 @@
 import { Command } from "commander";
 import { displayBanner } from "./ui/banner.js";
 import { requireNvidiaProxyConfig } from "./config/env.js";
-import chalk from "chalk";
-import { run } from "node:test";
+import { fmt } from "./ui/format.js";
 import { runQuery } from "./agent/run-query.js";
 import { parseCliMode } from "./agent/modes.js";
+import { startChat } from "./commands/chat.js";
+import { wakeup } from "./commands/wake-up.js";
+
 
 export function createCLI() {
   const program = new Command()
@@ -17,7 +19,7 @@ export function createCLI() {
   .command("hello")
   .description("Prints a hello message.")
   .action(() => {
-    console.log("Hello from cliAgent!");
+    console.log(fmt.success("Hello from cliAgent!"));
   });
 
   program
@@ -37,7 +39,7 @@ export function createCLI() {
         throw new Error("Node.js version 18 or higher is required.");
     }
     requireNvidiaProxyConfig();
-    console.log(chalk.green("All checks passed!✅"));
+    console.log(fmt.success("✓ All checks passed."));
 
   });
 
@@ -51,6 +53,13 @@ export function createCLI() {
     await runQuery(prompt, { verbose: options.verbose, mode: parseCliMode(options.mode)});
   });
 
+  //latest wala version
+  program.command("agent")
+  .description("Starts an interactive chat session with the AI agent.")
+  .action(async () => {
+    await wakeup();
+  });
+
   program
   .command("talk")
   .description("Talk to the AI agent.")
@@ -59,6 +68,16 @@ export function createCLI() {
   .action(async(prompt: string, options: { verbose: boolean }) => {
     await runQuery(prompt, { verbose: options.verbose });
   });
+
+  program
+    .command("chat")
+    .description("Starts an interactive chat session with the AI agent.")
+    .option("-v, --verbose", "Enable verbose output.", false)
+    .option("-m, --mode <mode>", "Specify the mode: agent, ask, or plan.", "agent")
+    .action(async (options: { verbose: boolean; mode: string }) => {
+        await startChat({ verbose: options.verbose, mode: parseCliMode(options.mode) });
+    });
+
 
   program.action(()=>{
     program.help();

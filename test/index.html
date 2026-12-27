@@ -2,16 +2,137 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Todo App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vault — Password Manager</title>
   <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="container">
-    <h1>Todo App</h1>
-    <input id="new-task" type="text" placeholder="Add a new task">
-    <button id="add-btn">Add</button>
-    <ul id="task-list"></ul>
+  <div class="app">
+    <!-- Lock / Unlock screen -->
+    <div class="overlay lock-screen active" id="lockScreen">
+      <div class="lock-card animate-float">
+        <div class="lock-icon">🔐</div>
+        <h2>Welcome back</h2>
+        <p>Enter your master password to unlock your vault</p>
+        <input type="password" id="master-input" placeholder="Master password">
+        <button id="unlock-btn" class="btn-primary">Unlock Vault</button>
+        <p id="lock-error" class="error-msg"></p>
+      </div>
+    </div>
+
+    <!-- Main vault -->
+    <div class="vault" id="vault" style="display: none;">
+      <header class="vault-header animate-slide-down">
+        <div class="header-left">
+          <div class="app-logo">🔑 Vault</div>
+          <h1>Password Manager</h1>
+        </div>
+        <div class="header-right">
+          <button id="add-btn" class="btn-primary">+ Add Entry</button>
+          <button id="lock-btn" class="btn-ghost">🔒 Lock</button>
+        </div>
+      </header>
+
+      <div class="vault-body">
+        <!-- Sidebar / filters -->
+        <aside class="sidebar animate-slide-left">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.3-4.3"/>
+            </svg>
+            <input type="text" id="search" placeholder="Search passwords...">
+          </div>
+
+          <div class="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="work">Work</button>
+            <button class="filter-btn" data-filter="personal">Personal</button>
+            <button class="filter-btn" data-filter="social">Social</button>
+            <button class="filter-btn" data-filter="finance">Finance</button>
+          </div>
+
+          <div class="stats">
+            <div class="stat-card animate-pulse">
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">Entries</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-weak">0</div>
+              <div class="stat-label">Weak passwords</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main-content animate-slide-right">
+          <!-- Empty state -->
+          <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">📭</div>
+            <h3>No passwords found</h3>
+            <p>Add your first password entry to get started.</p>
+            <button id="emptyAddBtn" class="btn-primary">+ Add Entry</button>
+          </div>
+
+          <!-- Password list -->
+          <div class="password-list" id="passwordList">
+            <!-- Entries injected here -->
+          </div>
+
+          <!-- Add entry modal -->
+          <div class="modal-backdrop" id="modalBackdrop" style="display: none;">
+            <div class="modal animate-scale-in">
+              <div class="modal-header">
+                <h3>Add New Password</h3>
+                <button class="close-modal" id="closeModal">&times;</button>
+              </div>
+              <form id="addForm">
+                <div class="form-group">
+                  <label>Website / App</label>
+                  <input type="text" id="form-site" placeholder="e.g. github.com" required>
+                </div>
+                <div class="form-group">
+                  <label>Username / Email</label>
+                  <input type="text" id="form-username" placeholder="e.g. jane.doe" required>
+                </div>
+                <div class="form-group">
+                  <label>Password</label>
+                  <div class="password-input-wrapper">
+                    <input type="password" id="form-password" placeholder="Generate or type a password" required>
+                    <button type="button" id="gen-btn" class="btn-gen">Generate</button>
+                    <button type="button" id="toggle-visibility" class="btn-visibility">👁️</button>
+                  </div>
+                  <div class="strength-meter" id="strengthMeter">
+                    <div class="strength-bar"><div class="strength-fill"></div></div>
+                    <span class="strength-text" id="strengthText">Weak</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Category</label>
+                  <select id="form-category">
+                    <option value="personal">Personal</option>
+                    <option value="work">Work</option>
+                    <option value="social">Social</option>
+                    <option value="finance">Finance</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button type="button" class="btn-ghost" id="cancelAdd">Cancel</button>
+                  <button type="submit" class="btn-primary">Save Entry</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Toast notification -->
+          <div class="toast" id="toast" aria-live="polite"></div>
+        </main>
+      </div>
+    </div>
   </div>
+
   <script src="script.js"></script>
 </body>
 </html>

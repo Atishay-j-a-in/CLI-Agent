@@ -1,17 +1,15 @@
-import { tool } from "@anthropic-ai/claude-agent-sdk";
 import chalk from "chalk";
-import { error } from "node:console";
 
 export const fmt = {
-    system:(text:string) => chalk.dim(text),
-    assisstant:(text:string) => chalk.cyan(text),
-    tool:(text:string) => chalk.magenta(text),
-    toolResult:(text:string) => chalk.blue(text),
-    success:(text:string) => chalk.green.bold(text),
-    error:(text:string) => chalk.red.bold(text),
+    system:(text:string) => chalk.gray(text),
+    assistant:(text:string) => chalk.hex("#FF825C")(text),
+    tool:(text:string) => chalk.hex("#FFB454").bold(text),
+    toolResult:(text:string) => chalk.hex("#C89A78")(text),
+    success:(text:string) => chalk.hex("#FFAD66").bold(text),
+    error:(text:string) => chalk.hex("#FF4D4F").bold(text),
     dim:(text:string) => chalk.gray(text),
-    lablel:(text:string) => chalk.bold.cyan(text),
-    mode:(text:string) => chalk.italic.blue(text),
+    label:(text:string) => chalk.hex("#FF5A36").bold(text),
+    mode:(text:string) => chalk.hex("#FFC078").italic(text),
 
 }
 

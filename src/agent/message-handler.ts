@@ -1,6 +1,6 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { fmt , truncate } from "../ui/format.js";
-import { startSpinner, stopSpinner, updateSpinner } from "../ui/spinner.js";
+import { stopSpinner, updateSpinner } from "../ui/spinner.js";
 
 export type MessageHandlerOptions = {
     verbose?: boolean;
@@ -36,8 +36,16 @@ function extractToolName(content:unknown):string[] {
         return [];
     }
 
-    return content.filter((block):block is {type: "tool_use", name: string} =>
-    typeof block !== "object" || block === null && (block as {type?:string}).type !== "tool_use" && typeof (block as {name?:string}).name !== "string").map((block) => block.name);
+    return content.flatMap((block) => {
+        if(typeof block !== "object" || block === null){
+            return [];
+        }
+
+        const candidate = block as { type?: unknown; name?: unknown };
+        return candidate.type === "tool_use" && typeof candidate.name === "string"
+            ? [candidate.name]
+            : [];
+    });
 }
 
 export function handleMessage( message:SDKMessage , options:MessageHandlerOptions={}){
@@ -48,25 +56,27 @@ export function handleMessage( message:SDKMessage , options:MessageHandlerOption
     switch(message.type){
         case "system":
             if(message.subtype === "init"){
-                startSpinner("Thinking ...")
-                console.log(fmt.system(`Session with model: ${message.model} id: ${message.session_id.slice(0,8)}...`));
+                updateSpinner("Preparing your session...");
+                console.log(fmt.system(`Session · ${message.model} · ${message.session_id.slice(0,8)}`));
             }
             else if(message.subtype === "compact_boundary"){
-                console.log(fmt.system(`Agent compact boundary reached.`));
+                console.log(fmt.dim("Context refreshed."));
 
             }
             break;
 
         case "assistant":{
             const content = message.message.content
-            const text  = contentToString(content);
             const tools = extractToolName(content);
-            if(text.trim()){
-                console.log(fmt.assisstant(text.trim()));
-            }
 
             for( const tool of tools){
-                console.log(fmt.tool(`[tool:${tool}]`));
+                updateSpinner(`Using ${tool}...`);
+                if(verbose){
+                    console.log(fmt.tool(`  ↳ ${tool}`));
+                }
+            }
+            if(tools.length === 0 && contentToString(content).trim()){
+                updateSpinner("Writing your response...");
             }
 
             break;
@@ -78,7 +88,10 @@ export function handleMessage( message:SDKMessage , options:MessageHandlerOption
                 const result = contentToString(message.message.content);
 
                 if(result.trim()){
-                    console.log(fmt.toolResult(`[tool result]: ${truncate(result.trim(), 120)}`));
+                    updateSpinner("Reviewing tool output...");
+                    if(verbose){
+                        console.log(fmt.dim(`  ${truncate(result.trim(), 120)}`));
+                    }
                 }
             }
             break;
@@ -86,7 +99,7 @@ export function handleMessage( message:SDKMessage , options:MessageHandlerOption
 
         case "stream_event":
             if(verbose){
-                console.log(fmt.dim("streaming ..."));
+                console.log(fmt.dim("Receiving response stream..."));
             }
             break;
 
@@ -95,19 +108,13 @@ export function handleMessage( message:SDKMessage , options:MessageHandlerOption
 
             if( message.subtype === "success"){
                 if( message.result?.trim()){
-                    console.log(fmt.success("\n"+ message.result.trim()));
+                    console.log(fmt.assistant(message.result.trim()));
                 }
-                
-
             }
             else{
-                console.log(fmt.error(`Error: ${message.subtype}`));
+                console.log(fmt.error(`✗ ${message.subtype}`));
             }
-            console.log((
-                fmt.dim(
-                    `${message.num_turns} turns, $ ${message.total_cost_usd.toFixed(4)} `)
-                )
-            )
+            console.log(fmt.dim(`✓ ${message.num_turns} turns · $${message.total_cost_usd.toFixed(4)}`));
             break;
 
             default:

@@ -4,7 +4,7 @@ let active:Ora | null = null;
 
 export function startSpinner(text:string){
     stopSpinner();
-    active = ora({ text,color:"cyan"}).start();
+    active = ora({ text, color:"red", spinner:"dots" }).start();
 }
 
 export function updateSpinner(text:string){
