@@ -47,9 +47,10 @@ export function createCLI() {
   .command("talk")
   .description("Talk to the AI agent.")
   .argument("<prompt>", "The prompt to send to the AI agent.")
-  .action(async(prompt: string) => {
+  .option("-v, --verbose", "Enable verbose output.")
+  .action(async(prompt: string, options: { verbose: boolean }) => {
     requireApiKey(); // Ensure API key is set
-    await runQuery(prompt);
+    await runQuery(prompt, { verbose: options.verbose });
   });
 
   program.action(()=>{

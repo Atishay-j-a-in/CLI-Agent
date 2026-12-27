@@ -1,7 +1,9 @@
 import { query } from "@anthropic-ai/claude-agent-sdk";
+import { handleMessage, type MessageHandlerOptions } from "./message-handler.js";
 
-export async function runQuery(prompt: string) {
+export async function runQuery(prompt: string , options:MessageHandlerOptions={}) {
     try{
+        const { verbose=false } = options;
         for await( const message of query({
             prompt,
             options: {
@@ -11,9 +13,7 @@ export async function runQuery(prompt: string) {
                 permissionMode:"acceptEdits"
             }
         })){
-            if(message.type === "result" && message.subtype === "success"){
-                console.log(message.result);
-            }
+            handleMessage(message, { verbose });  
         }
     }
     catch(err){
