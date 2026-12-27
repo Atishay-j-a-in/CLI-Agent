@@ -4,6 +4,7 @@ import { requireApiKey } from "./config/env.js";
 import chalk from "chalk";
 import { run } from "node:test";
 import { runQuery } from "./agent/run-query.js";
+import { parseCliMode } from "./agent/modes.js";
 
 export function createCLI() {
   const program = new Command()
@@ -41,6 +42,17 @@ export function createCLI() {
     }
     console.log(chalk.green("All checks passed!✅"));
 
+  });
+
+  program
+  .command("wakeup")
+  .description("Wakes up the AI agent.")
+  .argument("<prompt>", "The prompt to send to the AI agent.")
+  .option("-v, --verbose", "Enable verbose output." , false)
+  .option("-m, --mode <mode>", "Specify the mode: agent, ask, or plan.", "agent")
+  .action(async (prompt: string, options: { verbose: boolean; mode: string }) => {
+    requireApiKey(); // Ensure API key is set
+    await runQuery(prompt, { verbose: options.verbose, mode: parseCliMode(options.mode)});
   });
 
   program

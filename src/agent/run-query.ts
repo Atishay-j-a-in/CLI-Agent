@@ -1,17 +1,18 @@
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { handleMessage, type MessageHandlerOptions } from "./message-handler.js";
+import { buildModeOptions, type CliMode } from "./modes.js";
 
-export async function runQuery(prompt: string , options:MessageHandlerOptions={}) {
+
+export type RunQueryOptions = {
+    mode?: CliMode;
+    verbose?: boolean;
+};
+export async function runQuery(prompt: string , options:RunQueryOptions={}) {
     try{
-        const { verbose=false } = options;
+        const { verbose=false , mode="agent" } = options;
         for await( const message of query({
             prompt,
-            options: {
-                model: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-                maxTurns: 5,
-                allowedTools: ["Read","Glob","Grep"],
-                permissionMode:"acceptEdits"
-            }
+            options: buildModeOptions(mode)
         })){
             handleMessage(message, { verbose });  
         }
