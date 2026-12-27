@@ -1,5 +1,9 @@
 import { Command } from "commander";
 import { displayBanner } from "./ui/banner.js";
+import { requireApiKey } from "./config/env.js";
+import chalk from "chalk";
+import { run } from "node:test";
+import { runQuery } from "./agent/run-query.js";
 
 export function createCLI() {
   const program = new Command()
@@ -21,7 +25,33 @@ export function createCLI() {
   .action(() => {
     displayBanner();
   });
-  
+
+  program
+  .command("doctor")
+  .description("Runs a diagnostic check.")
+  .action(async() => {
+    const { execa } = await import("execa");
+    const { stdout } = await execa("node", ["--version"]);
+    if(Number(stdout.slice(1)) < 18) {
+        throw new Error("Node.js version 18 or higher is required.");
+    }
+    const apiKey = requireApiKey();
+    if(!apiKey) {
+        throw new Error("AGENT_API_KEY is not set in the environment variables.");
+    }
+    console.log(chalk.green("All checks passed!✅"));
+
+  });
+
+  program
+  .command("talk")
+  .description("Talk to the AI agent.")
+  .argument("<prompt>", "The prompt to send to the AI agent.")
+  .action(async(prompt: string) => {
+    requireApiKey(); // Ensure API key is set
+    await runQuery(prompt);
+  });
+
   program.action(()=>{
     program.help();
   })
